@@ -23,7 +23,9 @@
   var GREEN = '#459545', RED = '#fd4441';
   var SCRIPT = document.currentScript || document.querySelector('script[src*="chatbot.js"]');
   var BASE = (SCRIPT && SCRIPT.src ? SCRIPT.src : location.href).replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  var AUDIO_BASE = CFG.audioBase ? new URL(CFG.audioBase, location.href).href.replace(/\/?$/, '/') : BASE + 'audio/';   /* welcome-kn.mp3, welcome-en.mp3 */
   var DATA_BASE = CFG.dataBase ? new URL(CFG.dataBase, location.href).href.replace(/\/?$/, '/') : BASE + 'data/';
+  var TTS_URL = CFG.ttsUrl || (location.protocol === 'file:' ? 'http://localhost:8000/api/tts' : '/api/tts');
 
   /* ------------------------------------------------------------------ *
    *  UI strings (English / Kannada). Engine strings live in kn.json.
@@ -35,6 +37,7 @@
       thanksNo: 'Sorry about that. You can reach the team directly:', foot: 'Info as of {date}. Prices, stock, news and rates: check the live site.',
       welcome: 'Hello! Welcome to Campco. How can I help you today?', topics: 'Pick a topic:', liveNote: 'Time-sensitive info - please confirm on the live site.',
       copy: 'Copy', copied: 'Copied', listen: 'Listen', stop: 'Stop',
+      voiceOn: 'Voice output on (click to mute)', voiceOff: 'Voice output muted (click to unmute)',
       mic: 'Speak your question', listening: 'Listening...', micUnsupported: 'Voice input is not supported in this browser.',
       micDenied: 'Microphone permission was blocked. Allow it in your browser settings.', micOffline: 'Voice input needs an internet connection. Please type instead.',
       micNoSpeech: 'I did not hear anything. Please try again.', micError: 'Voice input failed. Please type your question.', noVoice: 'No Kannada voice is installed on this device.',
@@ -59,13 +62,18 @@
       foot: 'ಮಾಹಿತಿ {date} ರಂತೆ. ಬೆಲೆ, ಸ್ಟಾಕ್, ಸುದ್ದಿ ಮತ್ತು ದರಗಳಿಗೆ ಲೈವ್ ಸೈಟ್ ನೋಡಿ.',
       topics: 'ಒಂದು ವಿಷಯ ಆರಿಸಿ:',
       copy: 'ನಕಲಿಸಿ', copied: 'ನಕಲಿಸಲಾಗಿದೆ', listen: 'ಕೇಳಿ', stop: 'ನಿಲ್ಲಿಸಿ',
+      voiceOn: 'ಧ್ವನಿ ಆನ್ ಆಗಿದೆ (ಮ್ಯೂಟ್ ಮಾಡಲು ಒತ್ತಿರಿ)', voiceOff: 'ಧ್ವನಿ ಮ್ಯೂಟ್ ಆಗಿದೆ (ಆನ್ ಮಾಡಲು ಒತ್ತಿರಿ)',
       mic: 'ಧ್ವನಿಯಿಂದ ಮಾತನಾಡಿ', listening: 'ಆಲಿಸುತ್ತಿದ್ದೇನೆ...',
       micUnsupported: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ.',
       micDenied: 'ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ.',
       micOffline: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್‌ಗೆ ಇಂಟರ್ನೆಟ್ ಬೇಕು. ಟೈಪ್ ಮಾಡಿ.',
       micNoSpeech: 'ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
       micError: 'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ವಿಫಲವಾಗಿದೆ. ಟೈಪ್ ಮಾಡಿ.',
-      noVoice: 'ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ.',
+      noVoice: 'ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ.', 
+      vhAndroid: '**ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ. ಸರಿಪಡಿಸಲು (Android):**\n1. ಸೆಟ್ಟಿಂಗ್ಸ್ → ಸಿಸ್ಟಂ → ಭಾಷೆಗಳು ಮತ್ತು ಇನ್‌ಪುಟ್ → ಟೆಕ್ಸ್ಟ್-ಟು-ಸ್ಪೀಚ್ ಔಟ್‌ಪುಟ್ ತೆರೆಯಿರಿ.\n2. ಎಂಜಿನ್ ಆಗಿ "Speech Recognition & Synthesis by Google" ಆರಿಸಿ.\n3. "Install voice data" ತೆರೆದು "ಕನ್ನಡ (ಭಾರತ)" ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.\n4. Chrome ನಲ್ಲಿ ಈ ಪುಟಕ್ಕೆ ಮರಳಿ "ಕೇಳಿ" ಒತ್ತಿರಿ.\n\n(ಫೋನ್ ಮಾದರಿಗೆ ತಕ್ಕಂತೆ ಮೆನು ಹೆಸರುಗಳು ಸ್ವಲ್ಪ ಬೇರೆಯಾಗಿರಬಹುದು. ಉತ್ತರವನ್ನು ಮೇಲೆ ಓದಬಹುದು.)',
+      vhOpen: 'ವಾಯ್ಸ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆಯಿರಿ', vhContinue: 'ಮುಂದುವರಿಸಿ', vhDownload: 'ಕನ್ನಡ ಧ್ವನಿ ಡೌನ್‌ಲೋಡ್',
+      vhIos: '**ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ. ಸರಿಪಡಿಸಲು (iPhone/iPad):**\n1. ಸೆಟ್ಟಿಂಗ್ಸ್ → ಆಕ್ಸೆಸಿಬಿಲಿಟಿ → ಸ್ಪೋಕನ್ ಕಂಟೆಂಟ್ → ವಾಯ್ಸಸ್ ತೆರೆಯಿರಿ.\n2. ಪಟ್ಟಿಯಲ್ಲಿ ಕನ್ನಡ ಇದ್ದರೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.\n3. ಈ ಪುಟಕ್ಕೆ ಮರಳಿ "ಕೇಳಿ" ಒತ್ತಿರಿ.\n\n(ಕೆಲವು iOS ಆವೃತ್ತಿಗಳಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಲಭ್ಯವಿರುವುದಿಲ್ಲ; ಆಗ ಉತ್ತರವನ್ನು ಮೇಲೆ ಓದಿ.)',
+      vhDesktop: '**ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ.** ಹೆಚ್ಚಿನ ಕಂಪ್ಯೂಟರ್‌ಗಳಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇರುವುದಿಲ್ಲ.\n• ಸುಲಭ ದಾರಿ: ಈ ಪುಟವನ್ನು Android ಫೋನ್‌ನ Chrome ನಲ್ಲಿ ತೆರೆದು "ಕೇಳಿ" ಒತ್ತಿರಿ.\n• Windows: ಸೆಟ್ಟಿಂಗ್ಸ್ → ಸಮಯ ಮತ್ತು ಭಾಷೆ → ಸ್ಪೀಚ್ → ಧ್ವನಿಗಳನ್ನು ಸೇರಿಸಿ.\n• Mac: ಸಿಸ್ಟಂ ಸೆಟ್ಟಿಂಗ್ಸ್ → ಆಕ್ಸೆಸಿಬಿಲಿಟಿ → ಸ್ಪೋಕನ್ ಕಂಟೆಂಟ್.\nಧ್ವನಿ ಸೇರಿಸಿದ ನಂತರ ಬ್ರೌಸರ್ ಅನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. ಉತ್ತರವನ್ನು ಮೇಲೆ ಓದಬಹುದು.',
       settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು', sound: 'ಧ್ವನಿ ಪರಿಣಾಮಗಳು', readAloud: 'ಉತ್ತರಗಳನ್ನು ಓದಿ ಹೇಳಿ',
       theme: 'ಥೀಮ್', auto: 'ಸ್ವಯಂ', light: 'ಬೆಳಕು', dark: 'ಕತ್ತಲೆ', big: 'ದೊಡ್ಡ ವಿಂಡೋ',
       lang: 'ಭಾಷೆ', langSwitch: 'EN', langSwitchTitle: 'Switch to English',
@@ -186,7 +194,7 @@
 #cc-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#3ddc6b;border:2px solid #fff}\
 #cc-dot.off{background:#aaa}\
 #cc-head .cc-hb{display:flex;gap:0}\
-#cc-head button{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;min-width:30px;height:34px;padding:0 4px;border-radius:6px;font-family:inherit;font-weight:700}\
+#cc-head button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer;min-width:28px;height:34px;padding:0 3px;border-radius:6px;font-family:inherit;font-weight:700}\
 #cc-head button:hover{background:rgba(255,255,255,.18)}\
 #cc-set{display:none;position:absolute;right:8px;top:52px;background:var(--cc-bg);color:var(--cc-fg);border:1px solid var(--cc-line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:10px 14px;z-index:5;font-weight:400;font-size:14px;min-width:230px}\
 #cc-set.open{display:block}\
@@ -270,7 +278,7 @@
     var panel = $('div'); panel.id = 'cc-panel'; panel.setAttribute('role', 'dialog');
     panel.innerHTML =
       '<div id="cc-head"><div class="cc-id"><span id="cc-av" aria-hidden="true">&#127807;<i id="cc-dot"></i></span><div><span id="cc-title"></span><small id="cc-sub"></small></div></div>' +
-      '<div class="cc-hb"><button data-a="lang" type="button"></button><button data-a="menu" type="button">&#9776;</button><button data-a="settings" type="button">&#9881;</button><button data-a="reset" type="button">&#8635;</button><button data-a="close" type="button">&times;</button></div>' +
+      '<div class="cc-hb"><button data-a="voice" type="button"></button><button data-a="lang" type="button"></button><button data-a="menu" type="button">&#9776;</button><button data-a="settings" type="button">&#9881;</button><button data-a="reset" type="button">&#8635;</button><button data-a="close" type="button">&times;</button></div>' +
       '<div id="cc-set"></div></div>' +
       '<div id="cc-msgs" role="log" aria-live="polite"></div><div id="cc-toast" role="status"></div>' +
       '<form id="cc-form"><input id="cc-input" autocomplete="off" maxlength="300"><button id="cc-mic" type="button">&#127908;</button><button id="cc-send" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20.5v-6.8l9-1.7-9-1.7V3.5L22 12z"/></svg></button></form>' +
@@ -285,7 +293,8 @@
     var KEY = 'cc-bot-v4', KEYCTX = 'cc-ctx-v4';
     var KNUI = {};
     var lang = lsGet('cc-lang') || ((navigator.language || '').toLowerCase().indexOf('kn') === 0 ? 'kn' : 'en');
-    var soundOn = lsGet('cc-sound') !== '0', autoRead = lsGet('cc-read') === '1';
+    var soundOn = lsGet('cc-sound') !== '0', autoRead = lsGet('cc-read') !== '0';
+    var ttsGender = CFG.ttsGender === 'female' ? 'female' : 'male';
     var theme = lsGet('cc-theme') || 'light', big = lsGet('cc-big') === '1';
     function t(key) { return (lang === 'kn' && (KNUI[key] || T.kn[key])) || T.en[key] || key; }
     function tl(key, l) { return (l === 'kn' && (KNUI[key] || T.kn[key])) || T.en[key] || key; }
@@ -304,11 +313,20 @@
     }
     if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
     function applySize() { panel.classList.toggle('cc-big', big); }
+    function updateVoiceToggle() {
+      var vb = panel.querySelector('[data-a="voice"]');
+      if (!vb) return;
+      vb.textContent = autoRead ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+      var label = t(autoRead ? 'voiceOn' : 'voiceOff');
+      vb.title = label; vb.setAttribute('aria-label', label);
+      vb.setAttribute('aria-pressed', autoRead ? 'true' : 'false');
+    }
     function applyLangChrome() {
       panel.querySelector('#cc-title').textContent = t('title');
       panel.querySelector('#cc-sub').textContent = navigator.onLine === false ? t('offline') : t('subtitle');
       input.placeholder = t('placeholder'); var sb = panel.querySelector('#cc-send'); sb.title = t('send'); sb.setAttribute('aria-label', t('send')); panel.querySelector('#cc-dot').className = navigator.onLine === false ? 'off' : '';
       var lb = panel.querySelector('[data-a="lang"]'); lb.textContent = t('langSwitch'); lb.title = t('langSwitchTitle'); lb.setAttribute('aria-label', t('langSwitchTitle'));
+      updateVoiceToggle();
       [['menu', 'menu'], ['settings', 'settings'], ['reset', 'reset'], ['close', 'close']].forEach(function (p) { var b = panel.querySelector('[data-a="' + p[0] + '"]'); b.title = t(p[1]); b.setAttribute('aria-label', t(p[1])); });
       micBtn.title = t('mic'); micBtn.setAttribute('aria-label', t('mic'));
       panel.setAttribute('aria-label', t('title')); launcher.setAttribute('aria-label', t('title'));
@@ -318,7 +336,7 @@
       if (!SR) micBtn.style.display = 'none';
       renderSettings();
     }
-    function setLang(l) { lang = l === 'kn' ? 'kn' : 'en'; lsSet('cc-lang', lang); applyLangChrome(); if (speaking) stopSpeak(); }
+    function setLang(l) { lang = l === 'kn' ? 'kn' : 'en'; lsSet('cc-lang', lang); applyLangChrome(); if (speaking || answerAudio || welcomePlaying) stopSpeak(); }
 
     /* ---------------- settings popover ---------------- */
     function renderSettings() {
@@ -326,7 +344,7 @@
       function row(label, control) { var l = $('label'); l.appendChild($('span', '', label)); l.appendChild(control); setBox.appendChild(l); }
       function cb(checked, fn) { var c = $('input'); c.type = 'checkbox'; c.checked = checked; c.addEventListener('change', function () { fn(c.checked); }); return c; }
       row(t('sound'), cb(soundOn, function (v) { soundOn = v; lsSet('cc-sound', v ? '1' : '0'); if (v) tone('recv'); }));
-      if (window.speechSynthesis) row(t('readAloud'), cb(autoRead, function (v) { autoRead = v; lsSet('cc-read', v ? '1' : '0'); if (!v) stopSpeak(); }));
+      row(t('readAloud'), cb(autoRead, function (v) { autoRead = v; lsSet('cc-read', v ? '1' : '0'); updateVoiceToggle(); if (!v) stopSpeak(); }));
       row(t('big'), cb(big, function (v) { big = v; lsSet('cc-big', v ? '1' : '0'); applySize(); }));
       var sel = $('select');
       [['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]].forEach(function (o) { var op = $('option', '', o[1]); op.value = o[0]; if (o[0] === theme) op.selected = true; sel.appendChild(op); });
@@ -355,10 +373,11 @@
       } catch (e) {}
     }
 
-    /* ---------------- read aloud (speech synthesis) ---------------- */
+    /* ---------------- read aloud (neural TTS + pre-recorded MP3 + speechSynthesis fallback) ---------------- */
     var speaking = false, speakBtn = null;
+    var ttsAudio = null, ttsObjectUrl = null, ttsAbortCtl = null, ttsReqId = 0;
     function pickVoice(l) {
-      var vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [], want = l === 'kn' ? 'kn' : 'en';
+      var vs = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [], want = l === 'kn' ? 'kn' : 'en';
       var best = null;
       vs.forEach(function (v) {
         var vl = (v.lang || '').toLowerCase().replace('_', '-');
@@ -367,35 +386,257 @@
       });
       return best;
     }
+    /* ---- spoken welcome: the ready-made recordings audio/welcome-kn.mp3 and audio/welcome-en.mp3 (replace the files to change the voice) ---- */
+    /* ---- recorded answers: audio/answers/kn-<id>.mp3 (Kannada) and audio/answers/en-<id>.mp3 (English) - drop the files in; a missing file falls back to neural TTS ---- */
+    var REC_IDS = ['about', 'contact', 'branchloc', 'products', 'areca', 'cocoa', 'rubber', 'sell', 'factory', 'visit', 'benefit', 'manure', 'farmersdesk', 'complaint', 'help'];
+    var REC_AUDIO = { kn: REC_IDS.slice(), en: REC_IDS.slice() };
+    var answerAudio = null, answerBtn = null;
+    function hasAnswerAudio(rec) { var l = rec && (rec.lang || lang); return !!(rec && rec.aid && REC_AUDIO[l] && REC_AUDIO[l].indexOf(rec.aid) >= 0 && typeof Audio !== 'undefined'); }
+    function resetAnswerBtn() { if (answerBtn) { answerBtn.textContent = '\uD83D\uDD0A ' + t('listen'); answerBtn = null; } }
+    function playAnswer(rec, btn, fallbackText, isAuto) {
+      stopSpeak();
+      var l = rec.lang || lang;
+      var a = new Audio(AUDIO_BASE + 'answers/' + l + '-' + rec.aid + '.mp3'); answerAudio = a; answerBtn = btn || null;
+      if (btn) btn.textContent = '\u23F9 ' + t('stop');
+      a.onended = function () { if (answerAudio === a) { answerAudio = null; resetAnswerBtn(); } };
+      a.onerror = function () { if (answerAudio === a) { answerAudio = null; resetAnswerBtn(); } REC_AUDIO[l] = REC_AUDIO[l].filter(function (x) { return x !== rec.aid; }); if (fallbackText) speakBotReply(fallbackText, l, btn, !!isAuto); };
+      var p = a.play(); if (p && p.catch) p.catch(function (e) { if (answerAudio === a) { answerAudio = null; resetAnswerBtn(); } });
+    }
+    var welcomeAudio = {}, welcomePlaying = null;
+    function preloadWelcome(l) {
+      if (welcomeAudio[l] || typeof Audio === 'undefined') return;
+      var a = new Audio(); a.preload = 'auto'; a.src = AUDIO_BASE + 'welcome-' + l + '.mp3'; welcomeAudio[l] = a;
+    }
+    function playWelcome(l) {
+      stopSpeak();
+      if (!autoRead) return;
+      preloadWelcome(l);
+      var a = welcomeAudio[l], failed = false;
+      if (!a) return;
+      function fallback() {                          /* recording missing or unplayable: stay silent - the welcome is ONLY ever the mp3, never text-to-speech */
+        if (failed) return; failed = true; if (welcomePlaying === a) welcomePlaying = null;
+      }
+      a.onerror = fallback;
+      a.onended = function () { if (welcomePlaying === a) welcomePlaying = null; };
+      try { a.currentTime = 0; } catch (e) {}
+      welcomePlaying = a;
+      var p = a.play();
+      if (p && p.catch) p.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') { if (welcomePlaying === a) welcomePlaying = null; return; }   /* browser blocks sound until the first tap: stay silent */
+        fallback();
+      });
+    }
     function stopSpeak() {
+      ttsReqId++;
+      if (ttsAbortCtl) { try { ttsAbortCtl.abort(); } catch (e) {} ttsAbortCtl = null; }
+      if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.removeAttribute('src'); ttsAudio.load(); } catch (e) {} ttsAudio = null; }
+      if (ttsObjectUrl) { try { URL.revokeObjectURL(ttsObjectUrl); } catch (e) {} ttsObjectUrl = null; }
+      if (answerAudio) { try { answerAudio.pause(); } catch (e) {} answerAudio = null; resetAnswerBtn(); }
+      if (welcomePlaying) { try { welcomePlaying.pause(); welcomePlaying.currentTime = 0; } catch (e) {} welcomePlaying = null; }
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       speaking = false;
-      if (speakBtn) { speakBtn.textContent = '🔊 ' + t('listen'); speakBtn = null; }
+      if (speakBtn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; }
     }
-    function speak(text, l, btn) {
-      if (!window.speechSynthesis) return;
-      stopSpeak();
+    /* no Kannada voice on this device (offline fallback only): explain how to add one */
+    var voiceHelpShown = false;
+    function voiceDownloadUrl() {
+      var ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) return 'intent:#Intent;action=com.android.settings.TTS_SETTINGS;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.google.android.tts') + ';end';
+      if (/Windows/i.test(ua)) return 'ms-settings:speech';
+      return '';
+    }
+    function showMenuAgain() {                       /* the same menu the welcome screen had */
+      clearTransient();
+      var g = engine.reply('#guide:root', ctx, { lang: lang });
+      say({ text: t('topics'), links: [], chips: topicChips(['awards', 'cert', 'industrial', 'complaint']), choices: g && g.id === 'guide' ? g.choices : null, lang: lang, ephemeral: true }, { delay: 150, stream: false });
+    }
+    function noKnVoice() {
+      if (voiceHelpShown) { toast(tl('noVoice', 'kn')); return; }
+      voiceHelpShown = true;
+      say({ text: tl('vhDesktop', 'kn'), links: [], chips: [], lang: 'kn', ephemeral: true, noActs: true, voiceHelp: true }, { delay: 0, stream: false });
+    }
+    function sanitizeForSpeech(text) {
+      return plainText(text)
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]*)`/g, '$1')
+        .replace(/\[([^\]]+)\]\((?:https?:\/\/|mailto:|tel:)[^)]+\)/g, '$1')
+        .replace(/https?:\/\/\S+/g, ' ')
+        .replace(/^\s{0,3}#{1,6}\s*/gm, '')
+        .replace(/[*#`~]+/g, '')
+        .replace(/\n+/g, '. ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function speakFallback(text, l, btn, isAuto) {
+      if (!window.speechSynthesis) {
+        speaking = false;
+        if (btn && speakBtn === btn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; }
+        return;
+      }
       var v = pickVoice(l);
-      if (l === 'kn' && !v) { toast(tl('noVoice', 'kn')); return; }
-      var clean = plainText(text).replace(/https?:\/\/\S+/g, '').replace(/\n+/g, '. ');
+      if (l === 'kn' && !v) {
+        speaking = false;
+        if (btn && speakBtn === btn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; }
+        if (!isAuto) noKnVoice();
+        return;
+      }
+      var clean = sanitizeForSpeech(text);
+      if (!clean) {
+        speaking = false;
+        if (btn && speakBtn === btn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; }
+        return;
+      }
       var chunks = clean.match(/[^.!?।]+[.!?।]?/g) || [clean], parts = [], cur = '';
       chunks.forEach(function (c) { if ((cur + c).length > 180) { if (cur) parts.push(cur); cur = c; } else cur += c; });
       if (cur) parts.push(cur);
       speaking = true; speakBtn = btn || null;
-      if (btn) btn.textContent = '⏹ ' + t('stop');
+      if (btn) btn.textContent = '\u23F9 ' + t('stop');
       parts.forEach(function (p, i) {
         var u = new SpeechSynthesisUtterance(p.trim());
         u.lang = l === 'kn' ? 'kn-IN' : 'en-IN'; if (v) u.voice = v; u.rate = 0.95;
-        if (i === parts.length - 1) { u.onend = u.onerror = function () { speaking = false; if (speakBtn) { speakBtn.textContent = '🔊 ' + t('listen'); speakBtn = null; } }; }
+        if (i === parts.length - 1) { u.onend = u.onerror = function () { speaking = false; if (speakBtn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; } }; }
         window.speechSynthesis.speak(u);
       });
     }
+    function speakBotReply(text, l, btn, isAuto, onReady) {
+      stopSpeak();
+      var clean = sanitizeForSpeech(text);
+      if (!clean) { if (onReady) onReady(); return; }
+      var detectedLang = l || (/[\u0C80-\u0CFF]/.test(clean) ? 'kn' : 'en');
+      var reqId = ttsReqId;
+      speaking = true; speakBtn = btn || null;
+      if (btn) btn.textContent = '\u23F9 ' + t('stop');
+
+      if (navigator.onLine === false || typeof Audio === 'undefined') {
+        if (onReady) onReady();
+        speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+        return;
+      }
+
+      function finishCleanup(a, url) {
+        if (url && ttsObjectUrl === url) { try { URL.revokeObjectURL(url); } catch (e) {} ttsObjectUrl = null; }
+        if (ttsAudio === a) ttsAudio = null;
+        if (reqId === ttsReqId) {
+          speaking = false;
+          if (speakBtn) { speakBtn.textContent = '\uD83D\uDD0A ' + t('listen'); speakBtn = null; }
+        }
+      }
+
+      var streamUrl = TTS_URL + (TTS_URL.indexOf('?') >= 0 ? '&' : '?') + 'text=' + encodeURIComponent(clean) + '&gender=' + encodeURIComponent(ttsGender);
+      function playProgressiveUrl(url, existingAudio) {
+        var streamAudio = existingAudio || new Audio();
+        streamAudio.preload = 'auto';
+        streamAudio.src = url;
+        ttsAudio = streamAudio;
+        var signaled = false;
+        function notifyReady() {
+          if (signaled || reqId !== ttsReqId) return;
+          signaled = true;
+          if (onReady) onReady();
+        }
+        streamAudio.onplaying = notifyReady;
+        streamAudio.oncanplay = notifyReady;
+        streamAudio.onended = function () { finishCleanup(streamAudio, null); };
+        streamAudio.onerror = function () {
+          finishCleanup(streamAudio, null);
+          if (reqId !== ttsReqId) return;
+          notifyReady();
+          speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+        };
+        var sp = streamAudio.play();
+        if (sp && sp.catch) {
+          sp.catch(function (err) {
+            if (reqId !== ttsReqId) return;
+            finishCleanup(streamAudio, null);
+            notifyReady();
+            if (err && err.name === 'NotAllowedError') return;
+            speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+          });
+        }
+      }
+      if (streamUrl.length <= 7000) {
+        playProgressiveUrl(streamUrl);
+        return;
+      }
+
+      if (typeof fetch !== 'function' || typeof URL === 'undefined' || !URL.createObjectURL) {
+        if (onReady) onReady();
+        speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+        return;
+      }
+
+      var preAudio = new Audio();
+      var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      ttsAbortCtl = ctl;
+      var ticketBase = TTS_URL.replace(/\?.*$/, '').replace(/\/?$/, '/stream');
+      fetch(ticketBase, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean, gender: ttsGender }),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function (res) {
+        if (reqId !== ttsReqId) return null;
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!data || !data.id || reqId !== ttsReqId) return;
+        ttsAbortCtl = null;
+        playProgressiveUrl(ticketBase + '/' + encodeURIComponent(data.id), preAudio);
+      }).catch(function (err) {
+        if (ttsAbortCtl === ctl) ttsAbortCtl = null;
+        if (reqId !== ttsReqId) return;
+        if (err && err.name === 'AbortError') return;
+        var postCtl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        ttsAbortCtl = postCtl;
+        fetch(TTS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean, gender: ttsGender }),
+          signal: postCtl ? postCtl.signal : undefined
+        }).then(function (res) {
+          if (reqId !== ttsReqId) return null;
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        }).then(function (blob) {
+          if (!blob || reqId !== ttsReqId) return;
+          if (!blob.size) throw new Error('Empty audio');
+          ttsAbortCtl = null;
+          var url = URL.createObjectURL(blob);
+          ttsObjectUrl = url;
+          var a = new Audio(url);
+          ttsAudio = a;
+          a.onended = function () { finishCleanup(a, url); };
+          a.onerror = function () {
+            finishCleanup(a, url);
+            if (reqId === ttsReqId) speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+          };
+          if (onReady) onReady();
+          if (reqId !== ttsReqId) { finishCleanup(a, url); return; }
+          var p = a.play();
+          if (p && p.catch) {
+            p.catch(function (perr) {
+              finishCleanup(a, url);
+              if (perr && perr.name === 'NotAllowedError') return;
+              if (reqId === ttsReqId) speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+            });
+          }
+        }).catch(function (perr) {
+          if (ttsAbortCtl === postCtl) ttsAbortCtl = null;
+          if (reqId !== ttsReqId) return;
+          if (perr && perr.name === 'AbortError') return;
+          if (onReady) onReady();
+          if (reqId === ttsReqId) speakFallback(clean, detectedLang, speakBtn || btn, isAuto);
+        });
+      });
+    }
+    function speak(text, l, btn) { speakBotReply(text, l, btn, false); }
+    if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices();
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', function () {});
 
     /* ---------------- voice input (speech recognition; Chrome/Edge/Safari need internet) ---------------- */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
     function stopMic() { listening = false; micBtn.classList.remove('on'); input.placeholder = t('placeholder'); try { rec && rec.stop(); } catch (e) {} }
-    function startMic() {
+    function startMic() { stopSpeak();
       if (!SR) { toast(t('micUnsupported')); return; }
       if (listening) { stopMic(); return; }
       if (navigator.onLine === false) { toast(t('micOffline')); return; }
@@ -563,15 +804,26 @@
         rec.links.forEach(function (lk) { var u = safeUrl(lk[1]); if (!u) return; var a = $('a', '', lk[0]); a.href = u; a.target = '_blank'; a.rel = 'noopener'; w.appendChild(a); });
         if (w.firstChild) tail.push(w);
       }
+      if (rec.voiceHelp) {                   /* Continue = bring the menu back and carry on; Download = open the device's voice settings (answer stays readable above) */
+        var vw = $('div', 'cc-chips'), vc = $('button', 'cc-primary', tl('vhContinue', 'kn')), vd = $('button', '', '⬇ ' + tl('vhDownload', 'kn'));
+        vc.type = vd.type = 'button';
+        vc.addEventListener('click', function () { if (engine) showMenuAgain(); });
+        vd.addEventListener('click', function () { var u = voiceDownloadUrl(); if (u) window.location.href = u; else toast(tl('noVoice', 'kn')); });
+        vw.appendChild(vc); vw.appendChild(vd); tail.push(vw);
+      }
+      var listenBtn = null;
       if (!rec.ephemeral && !rec.noActs && rec.text && rec.kind !== 'products') {
         var acts = $('div', 'cc-acts'), cp = $('button', '', '📋 ' + t('copy')); cp.type = 'button';
         cp.addEventListener('click', function () { copyText(plainText(rec.text)); });
         acts.appendChild(cp);
-        if (window.speechSynthesis) {
-          var ls = $('button', '', '🔊 ' + t('listen')); ls.type = 'button';
-          ls.addEventListener('click', function () { if (speaking && speakBtn === ls) stopSpeak(); else speak(rec.text, l, ls); });
-          acts.appendChild(ls);
-        }
+        var ls = $('button', '', '🔊 ' + t('listen')); ls.type = 'button';
+        ls.addEventListener('click', function () {
+          if ((speaking && speakBtn === ls) || (answerAudio && answerBtn === ls)) stopSpeak();
+          else if (hasAnswerAudio(rec)) playAnswer(rec, ls, rec.text);
+          else speakBotReply(rec.text, l, ls, false);
+        });
+        acts.appendChild(ls);
+        listenBtn = ls;
         tail.push(acts);
       }
       if (rec.fb) {
@@ -602,14 +854,14 @@
       if (rec.chips && rec.chips.length) {
         var c = $('div', 'cc-chips');
         rec.chips.forEach(function (ch, i) {
-          var b = $('button', ch.primary ? 'cc-primary' : '', ch[0]); b.type = 'button';
+          var b = $('button', (ch.primary || ch[1] === CB_HREF) ? 'cc-primary' : '', ch[0]); b.type = 'button';
           b.addEventListener('click', function () { ask(ch[0], ch[1]); });
           c.appendChild(b);
         });
         tail.push(c);
       }
       tail.forEach(function (k) { turn.appendChild(k); });
-      return { turn: turn, bubble: bubble, tail: tail };
+      return { turn: turn, bubble: bubble, tail: tail, listenBtn: listenBtn };
     }
 
     /* the one place where assistant messages appear */
@@ -618,20 +870,42 @@
       busy = true; clearTransient();
       var dots = $('div', 'cc-m cc-bot cc-typing'); dots.innerHTML = '<i></i><i></i><i></i>'; dots.setAttribute('aria-label', 'typing');
       msgs.appendChild(dots); scrollDown();
-      setTimeout(function () {
-        if (dots.parentNode) dots.parentNode.removeChild(dots);
+      var speakable = !!(rec.text && !rec.ephemeral && !rec.noAuto);
+      var shouldAutoSpeak = speakable && autoRead;
+      var revealed = false, safetyTimer = null, b = null;
+
+      function finish() {
+        b.tail.forEach(function (k) { k.style.display = ''; }); scrollDown(); if (rec.choices && rec.choices.length) revealTurn(b.turn); busy = false;
+        if (o.after) o.after();
+        drain();
+      }
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+        if (!dots.parentNode) return;
+        dots.parentNode.removeChild(dots);
         if (!rec.ephemeral) { hist.push({ who: 'bot', rec: rec }); save(); }
         tone('recv');
-        var b = buildTurn(rec); msgs.appendChild(b.turn); scrollDown(); if (rec.choices && rec.choices.length) revealTurn(b.turn);
-        function finish() {
-          b.tail.forEach(function (k) { k.style.display = ''; }); scrollDown(); if (rec.choices && rec.choices.length) revealTurn(b.turn); busy = false;
-          if (autoRead && rec.text && !rec.ephemeral) speak(rec.text, rec.lang || lang);
-          if (o.after) o.after();
-          drain();
-        }
+        b = buildTurn(rec);
+        if (speaking && b.listenBtn) { speakBtn = b.listenBtn; speakBtn.textContent = '\u23F9 ' + t('stop'); }
+        if (answerAudio && b.listenBtn) { answerBtn = b.listenBtn; answerBtn.textContent = '\u23F9 ' + t('stop'); }
+        msgs.appendChild(b.turn); scrollDown(); if (rec.choices && rec.choices.length) revealTurn(b.turn);
         if (o.stream === false) finish();
         else { b.tail.forEach(function (k) { k.style.display = 'none'; }); stream(b.bubble, finish); }
-      }, o.delay != null ? o.delay : 650 + Math.random() * 450);
+      }
+
+      if (shouldAutoSpeak && !hasAnswerAudio(rec)) {
+        safetyTimer = setTimeout(reveal, o.delay != null ? Math.max(o.delay, 2500) : 2500);
+        speakBotReply(rec.text, rec.lang || lang, null, true, reveal);
+      } else if (shouldAutoSpeak && hasAnswerAudio(rec)) {
+        safetyTimer = setTimeout(function () {
+          reveal();
+          if (b) playAnswer(rec, b.listenBtn, rec.text, true);
+        }, o.delay != null ? o.delay : 150);
+      } else {
+        safetyTimer = setTimeout(reveal, o.delay != null ? o.delay : 250);
+      }
     }
 
     /* ---------------- enquiry forms (conversational) ---------------- */
@@ -745,7 +1019,7 @@
     function addUserMsg(label) { hist.push({ who: 'user', text: label }); renderUser(label); save(); }
 
     var pending = [];
-    function ask(label, query) {                       /* strict FIFO: never let a new message jump ahead of queued ones */
+    function ask(label, query) { stopSpeak();                       /* strict FIFO: never let a new message jump ahead of queued ones */
       var formChipNow = form && query && query.charAt(0) === '@' && !busy;
       if (!formChipNow && (busy || pending.length)) { if (pending.length < 6) pending.push([label, query]); return; }
       doAsk(label, query);
@@ -764,7 +1038,7 @@
       if (form && query && query.charAt(0) === '#') form = null;     /* user clicked a topic: leave the form */
       var r = engine.reply(query || label, ctx, { lang: lang });
       if (r.lang === 'kn' && lang !== 'kn') setLang('kn');           /* user typed Kannada: follow them */
-      var rec = { text: r.text, links: r.links, chips: r.chips, live: r.live, lang: r.lang, handoff: r.handoff, choices: r.choices, back: r.back };
+      var rec = { aid: r.id, text: r.text, links: r.links, chips: followUps(r), live: r.live, lang: r.lang, handoff: r.handoff, choices: r.choices, back: r.back };
       if (r.products) { rec.kind = 'products'; rec.filter = r.products.filter; }
       if (['greet', 'thanks', 'bye', 'guide'].indexOf(r.id) >= 0) rec.noActs = true;
       if (r.id && ['greet', 'thanks', 'bye', 'guide', 'fallback', 'person', 'year', 'form', 'handoff', 'products', 'clarify', 'misc', 'multi'].indexOf(r.id) < 0) rec.fb = { q: label, id: r.id };
@@ -777,15 +1051,32 @@
       }
       say(rec, {});
     }
+    /* after every answer: the most probable next questions, and the LAST chip is always "Request a callback" */
+    var CB_HREF = '#form:callback', NO_FOLLOW = ['bye', 'form', 'handoff', 'guide', 'thanks'];
+    function topicChip(c, l) {
+      var e = engine.kb.filter(function (k) { return '#' + k.id === c[1]; })[0];
+      return [l === 'kn' && e && e.tkn ? e.tkn : c[0], c[1]];
+    }
+    function followUps(r) {
+      var l = r.lang || lang, own = r.chips || [];
+      if (!engine || !engine.forms || !engine.forms.callback || NO_FOLLOW.indexOf(r.id) >= 0 || r.handoff || r.form || (r.choices && r.choices.length)) return own;
+      var out = [], seen = {}; seen['#' + r.id] = 1; seen[CB_HREF] = 1;
+      own.forEach(function (c) { if (!seen[c[1]]) { seen[c[1]] = 1; out.push(c); } });
+      engine.chips.forEach(function (c) { if (out.length < 4 && !seen[c[1]]) { seen[c[1]] = 1; out.push(topicChip(c, l)); } });
+      out = out.slice(0, 4);
+      out.push([tl('callbackBtn', l), CB_HREF]);
+      return out;
+    }
     function submitText(q) { if (!q) return; ask(q, q); }
 
     function welcome() {
       var g = engine.reply('#guide:root', ctx, { lang: lang });
-      say({ text: t('welcome'), links: [], chips: topicChips(), choices: g && g.id === 'guide' ? g.choices : null, lang: lang, noActs: true }, { delay: 250, stream: false });
+      say({ text: t('welcome'), links: [], chips: topicChips(), choices: g && g.id === 'guide' ? g.choices : null, lang: lang, noActs: true, noAuto: true }, { delay: 250, stream: false });
+      playWelcome(lang);
     }
     function topicChips(extra) {
       var base = engine.chips.map(function (c) { var e = engine.kb.filter(function (k) { return '#' + k.id === c[1]; })[0]; return [lang === 'kn' && e && e.tkn ? e.tkn : c[0], c[1]]; });
-      (extra || []).forEach(function (id) { var e = engine.kb.filter(function (k) { return k.id === id; })[0]; if (e) base.push([lang === 'kn' && e.tkn ? e.tkn : e.t, '#' + id]); });
+      (extra || []).forEach(function (id) { if (base.some(function (c) { return c[1] === '#' + id; })) return; var e = engine.kb.filter(function (k) { return k.id === id; })[0]; if (e) base.push([lang === 'kn' && e.tkn ? e.tkn : e.t, '#' + id]); });
       return base;
     }
     function restore() {
@@ -816,7 +1107,8 @@
       var a = e.target.getAttribute && e.target.getAttribute('data-a');
       if (a !== 'settings' && !(e.target.closest && e.target.closest('#cc-set'))) setBox.classList.remove('open');
       if (a === 'close') close();
-      else if (a === 'lang') setLang(lang === 'kn' ? 'en' : 'kn');
+      else if (a === 'voice') { autoRead = !autoRead; lsSet('cc-read', autoRead ? '1' : '0'); updateVoiceToggle(); renderSettings(); if (!autoRead) stopSpeak(); }
+      else if (a === 'lang') { setLang(lang === 'kn' ? 'en' : 'kn'); preloadWelcome(lang); hardReset(); }
       else if (a === 'settings') setBox.classList.toggle('open');
       else if (a === 'menu' && engine) { clearTransient(); var mc = topicChips(['awards', 'cert', 'industrial', 'complaint']); if (engine.guides && engine.guides.root) { var hc = [t('chooseForMe'), '#guide:root']; hc.primary = true; mc.unshift(hc); } say({ text: t('topics'), links: [], chips: mc, lang: lang, ephemeral: true }, { delay: 150, stream: false }); }
       else if (a === 'reset' && engine) {
@@ -827,6 +1119,12 @@
           y.addEventListener('click', hardReset); n.addEventListener('click', function () { clearTransient(); });
         } else hardReset();
       }
+    });
+    document.addEventListener('click', function (e) {       /* settings popover: any click outside it (and not on its gear button) closes it */
+      if (!setBox.classList.contains('open')) return;
+      var tg = e.target;
+      if (tg && tg.closest && (tg.closest('#cc-set') || tg.closest('[data-a="settings"]'))) return;
+      setBox.classList.remove('open');
     });
     function hardReset() { hist = []; pending = []; form = null; badFb = 0; ctx = engine.newCtx(); ssSet(KEY, '[]'); ssSet(KEYCTX, ''); msgs.innerHTML = ''; busy = false; stopSpeak(); welcome(); input.focus(); }
     micBtn.addEventListener('click', startMic);
@@ -859,6 +1157,7 @@
       var ld = document.getElementById('cc-loading'); if (ld) ld.parentNode.removeChild(ld);
       if (panel.classList.contains('open') && !msgs.children.length && !restore()) welcome();
       setInterval(refreshLive, 10 * 60 * 1000); flushQueue();
+      setTimeout(function () { preloadWelcome(lang); }, 1200);
       api.engine = engine;
       api.reply = function (q, l) { return engine.reply(q, ctx, { lang: l || lang }); };
       return engine;

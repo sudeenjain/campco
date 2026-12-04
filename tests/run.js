@@ -45,8 +45,44 @@ cases.seq.forEach(function (s) {
   check('English stays English', r.lang === 'en' && !/[ಀ-೿]/.test(r.text));
   r = eng.reply('who was md in 1995', eng.newCtx(), { lang: 'kn' });
   check('Untranslated entry falls back to English with a note', r.lang === 'kn');
-  r = eng.reply('tenders', eng.newCtx(), { lang: 'kn' });
+  /* an entry with no Kannada answer must still fall back to English + notice (simulated: tender has no Kannada text) */
+  var knNoTender = JSON.parse(JSON.stringify(L.rd('kn'))); delete knNoTender.entries.tender.a;
+  r = L.build({ kn: knNoTender }).reply('tenders', eng.newCtx(), { lang: 'kn' });
   check('Missing Kannada answer = English text + Kannada notice', /ಈ ಉತ್ತರ/.test(r.text) && r.text.indexOf('Tenders') >= 0, r.text.slice(0, 80));
+})();
+
+/* 4c. every answer has Kannada text (except news/careers, which the engine builds from live data) */
+(function () {
+  var kb = L.rd('kb'), kn = L.rd('kn'), LIVE_BUILT = { news: 1, careers: 1 };
+  var missing = kb.entries.filter(function (e) { return !LIVE_BUILT[e.id] && !(kn.entries[e.id] && kn.entries[e.id].a); }).map(function (e) { return e.id; });
+  check('every kb entry has a Kannada answer', missing.length === 0, 'missing: ' + missing.join(', '));
+  var noTitle = kb.entries.filter(function (e) { return !(kn.entries[e.id] && kn.entries[e.id].t); }).map(function (e) { return e.id; });
+  check('every kb entry has a Kannada title (chip text)', noTitle.length === 0, 'missing: ' + noTitle.join(', '));
+})();
+
+/* 4d. Kanglish (Kannada typed in English letters) is answered in Kannada, English never flips */
+(function () {
+  [['adike bele eshtu', 'rates'], ['nimma phone number enu', 'contact'], ['campco endu', 'about'], ['chocolate sigutta', 'shop'], ['membership hege paduvudu', 'sell'],
+   ['karkhane bheti', 'visit'], ['founder yaaru', 'founder'], ['prashasti', 'awards'], ['tarabeti', 'skill']].forEach(function (c) {
+    var r = eng.reply(c[0], eng.newCtx(), {});
+    check('Kanglish "' + c[0] + '" => Kannada ' + c[1], r.lang === 'kn' && /[ಀ-೿]/.test(r.text) && r.id === c[1], 'got ' + r.id + ' lang=' + r.lang);
+  });
+  var english = ['what is campco', 'areca price today', 'cocoa rate', 'contact number', 'who is the president', 'how to become a member', 'tender details', 'buy chocolates online',
+    'where is the factory', 'factory visit', 'follow on instagram', 'job openings', 'credit rating', 'solar power', 'who was md in 1995', 'hello', 'thank you', 'recipes', 'awards', 'training programmes'];
+  var falsePos = english.filter(function (q) { return eng.reply(q, eng.newCtx(), {}).lang === 'kn'; });
+  check('plain English questions never switch to Kannada', falsePos.length === 0, falsePos.join(' | '));
+  /* every English keyword/title of the knowledge base, and every word of data/kn.json "kanglish", must be consistent */
+  var kbAll = L.rd('kb'), knAll = L.rd('kn'), engWords = {};
+  kbAll.entries.forEach(function (e) { [e.t].concat(e.k || []).forEach(function (x) { (String(x).toLowerCase().match(/[a-z]+/g) || []).forEach(function (w) { engWords[w] = 1; }); }); });
+  var clash = (knAll.kanglish || []).filter(function (w) { return engWords[w.toLowerCase()]; });
+  check('kanglish list contains no English knowledge-base word', clash.length === 0, clash.join(', '));
+  var flagged = [];
+  kbAll.entries.forEach(function (e) { [e.t].concat(e.k || []).forEach(function (x) { if (!/[A-Za-z]/.test(x)) return; if (eng.reply(x, eng.newCtx(), {}).lang === 'kn') flagged.push(x); }); });
+  check('no English knowledge-base keyword is mistaken for Kannada', flagged.length === 0, flagged.slice(0, 8).join(' | '));
+  var y = eng.reply('1995ರಲ್ಲಿ ಎಂಡಿ ಯಾರು', eng.newCtx(), {});
+  check('year answer in Kannada has Kannada heading', /ರಲ್ಲಿ/.test(y.text) && /ವ್ಯವಸ್ಥಾಪಕ ನಿರ್ದೇಶಕರು/.test(y.text), y.text.slice(0, 80));
+  var ye = eng.reply('who was md in 1995', eng.newCtx(), {});
+  check('year answer in English unchanged', /Managing Director in 1995/.test(ye.text), ye.text.slice(0, 60));
 })();
 
 /* 4b. Kannada link buttons + vowel-length spellings */

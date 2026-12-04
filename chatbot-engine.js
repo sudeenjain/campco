@@ -169,6 +169,17 @@
     var BY_ID = {};
     KB.forEach(function (e) { BY_ID[e.id] = e; });
 
+    /* ---- Kanglish (Kannada typed in English letters) detection ----
+       A question counts as Kannada when it contains a word from the reviewed list `kanglish` in data/kn.json.
+       The list is edited by hand on purpose: automatic learning wrongly picked up English words like "company". */
+    var KANGLISH = {};
+    (KN.kanglish || []).forEach(function (w) { KANGLISH[String(w).toLowerCase()] = 1; });
+    function isKanglish(q) {
+      var w = String(q || '').toLowerCase().match(/[a-z]+/g) || [];
+      for (var i = 0; i < w.length; i++) if (KANGLISH[w[i]]) return true;
+      return false;
+    }
+
     var INDEX = KB.map(function (e) {
       return {
         e: e,
@@ -409,12 +420,15 @@
 
     /* ---- who was MD / President in a year; before / after ---- */
     function tableFor(t) { return t === 'pres' ? PRESIDENTS : MDS; }
-    function roleTitle(t, lang) { return t === 'pres' ? 'President' : 'Managing Director'; }
+    function roleTitle(t, lang) {
+      if (lang === 'kn') return t === 'pres' ? (ui('yrPres', 'kn') || 'President') : (ui('yrMd', 'kn') || 'Managing Director');
+      return t === 'pres' ? 'President' : 'Managing Director';
+    }
     function whoInYear(q, ctx, lang, plainA, all) {
       var m = q.match(/\b(19[5-9]\d|20[0-4]\d)\b/);
       var nq = ' ' + all.join(' ') + ' ';
-      var wantPres = /\bpresident\b|\bchairman\b/.test(nq);
-      var wantMd = /\bmd\b|\bmanaging director\b/.test(nq) || /\bceo\b/.test(nq);
+      var wantPres = /\bpresident\b|\bchairman\b/.test(nq) || /\u0C85\u0CA7\u0CCD\u0CAF\u0C95\u0CCD\u0CB7/.test(q);          /* ಅಧ್ಯಕ್ಷ */
+      var wantMd = /\bmd\b|\bmanaging director\b/.test(nq) || /\bceo\b/.test(nq) || /\u0C8E\u0C82\u0CA1[\u0CBF\u0CC0]|\u0CB5\u0CCD\u0CAF\u0CB5\u0CB8\u0CCD\u0CA5\u0CBE\u0CAA\u0C95 \u0CA8\u0CBF\u0CB0\u0CCD\u0CA6\u0CC7\u0CB6\u0C95/.test(q);   /* ಎಂಡಿ | ವ್ಯವಸ್ಥಾಪಕ ನಿರ್ದೇಶಕ */
       var marker = /^(and|also|what about|how about|then|same for|what of)\b/.test(plainA);
       var year = m ? parseInt(m[1], 10) : null;
       if (!year && marker && ctx.year && (wantPres || wantMd)) year = ctx.year;
@@ -426,9 +440,10 @@
       function section(title, table, link, t) {
         var idx = [];
         table.forEach(function (r, i) { if (r[1] <= ye && r[2] >= ys) idx.push(i); });
-        if (!idx.length) parts.push('**' + title + ' in ' + year + ':** no one is listed for that year in the published tables.');
+        var kn = lang === 'kn' && UI_KN.yrIn, head = kn ? '**' + roleTitle(t, lang) + ' ' + year + UI_KN.yrIn + ':**' : '**' + title + ' in ' + year + ':**';
+        if (!idx.length) parts.push(kn ? head + ' ' + UI_KN.yrNone : head + ' no one is listed for that year in the published tables.');
         else {
-          parts.push('**' + title + ' in ' + year + ':**\n' + idx.map(function (i) { return '• ' + table[i][0] + ' (' + table[i][3] + ')'; }).join('\n'));
+          parts.push(head + '\n' + idx.map(function (i) { return '• ' + table[i][0] + ' (' + table[i][3] + ')'; }).join('\n'));
           ctx.rec = { t: t, i: idx[idx.length - 1] };
         }
         links.push(link);
@@ -446,7 +461,7 @@
       var row = tbl[ni];
       ctx.rec = { t: ctx.rec.t, i: ni };
       return {
-        text: '**' + roleTitle(ctx.rec.t) + (dir < 0 ? ' before ' : ' after ') + cur[0] + ':**\n• ' + row[0] + ' (' + row[3] + ')',
+        text: (lang === 'kn' && UI_KN.yrBefore ? '**' + cur[0] + ' ' + (dir < 0 ? UI_KN.yrBefore : UI_KN.yrAfter) + ' ' + roleTitle(ctx.rec.t, lang) + ':**\n• ' : '**' + roleTitle(ctx.rec.t) + (dir < 0 ? ' before ' : ' after ') + cur[0] + ':**\n• ') + row[0] + ' (' + row[3] + ')',
         links: [[ctx.rec.t === 'pres' ? 'Former Presidents' : 'Former MDs', SITE + (ctx.rec.t === 'pres' ? '/former-president/' : '/former-managing-directors/')]],
         chips: chipsFor(['formerpres', 'formermd', 'board'], lang), id: 'year'
       };
@@ -650,7 +665,7 @@
     function reply(q, ctx, o) {
       ctx = ctx || newCtx(); o = o || {};
       q = String(q || '').trim();
-      var lang = (isKn(q) || o.lang === 'kn') ? 'kn' : 'en';
+      var lang = (isKn(q) || o.lang === 'kn' || isKanglish(q)) ? 'kn' : 'en';
       var prevRec = ctx.rec;
       var r = route(q, ctx, lang);
       if (['year', 'president', 'md'].indexOf(r.id) < 0 && ctx.rec === prevRec && r.id !== 'multi' && r.id !== 'clarify') {

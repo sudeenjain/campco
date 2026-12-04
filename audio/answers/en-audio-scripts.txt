@@ -1,0 +1,156 @@
+Campco chatbot - English answer audio scripts for ElevenLabs
+============================================================
+
+HOW TO USE (same as the Kannada file)
+1. For each block below, paste ONLY the text between the lines into ElevenLabs (same voice for all 15, same settings).
+   Suggestion: a clear Indian-English voice, so it sounds like the Kannada recordings' speaker.
+2. Download each as MP3 and name it EXACTLY as the FILE NAME shown (e.g. en-about.mp3).
+3. Put the 15 files in this same folder (audio/answers/), next to the kn-*.mp3 files. Do not rename them.
+4. That is all - no code change. In English, the Listen button then plays these files on every device. An answer
+   with no file (or a file that fails) uses the device's own voice instead, as before.
+5. Phone numbers, the email, years and amounts are already written out in words so the voice reads them clearly.
+6. Listen to each file once. If a word is read wrongly, change the spelling in the text and generate again.
+
+[1/15]  FILE NAME: en-about.mp3   (584 characters)
+------------------------------------------------------------
+Campco, the Central Arecanut and Cocoa Marketing and Processing Co-operative Limited, is a farmer-led, multi-state co-operative founded in nineteen seventy-three in Mangalore.
+
+Arecanut prices fell by roughly half in nineteen seventy to seventy-one. On an Expert Committee's advice, and with support from the Karnataka and Kerala governments, Campco was registered on the eleventh of July, nineteen seventy-three.
+
+It now buys arecanut, cocoa, pepper, rubber and coconut or copra from growers, runs a chocolate factory at Puttur, and sells value-added products under the Campco brand.
+------------------------------------------------------------
+
+[2/15]  FILE NAME: en-contact.mp3   (374 characters)
+------------------------------------------------------------
+The Campco Limited, Head Office.
+P B number two two three, Varanashi Towers, Mission Street,
+Mangalore, Dakshina Kannada, Karnataka, pin code five seven five, zero zero one.
+
+Phone: zero eight two four, two eight eight eight two zero zero.
+Email: info at campco dot org.
+
+For online shop, Campco Cart, help: plus nine one, nine zero three five five, six eight four four two.
+------------------------------------------------------------
+
+[3/15]  FILE NAME: en-branchloc.mp3   (418 characters)
+------------------------------------------------------------
+Campco has one hundred fifty-six branches, one hundred eighteen arecanut procurement centres in Karnataka and Kerala, and fourteen arecanut sales depots across India.
+
+I don't have individual branch or depot addresses. For the nearest one, please call the Head Office on zero eight two four, two eight eight eight two zero zero, or email info at campco dot org. For chocolate sales offices, use the Sales Offices page.
+------------------------------------------------------------
+
+[4/15]  FILE NAME: en-products.mp3   (281 characters)
+------------------------------------------------------------
+Campco deals in five core commodities:
+Areca, which is arecanut.
+Pepper.
+Cocoa.
+Rubber.
+And coconut, or copra.
+
+It also makes chocolates and cocoa products, Campco Calpa coconut oil and Kala Sona black pepper, and sells manures and fertilizers to growers. Ask me about any of them.
+------------------------------------------------------------
+
+[5/15]  FILE NAME: en-areca.mp3   (762 characters)
+------------------------------------------------------------
+Areca, or betel nut, is the seed of a berry-class fruit. There are two main varieties:
+White Supari, which is ripe nut, sun-dried.
+Red Supari, which is tender green nut with the husk removed.
+
+Campco entered the arecanut market in November nineteen seventy-three and brought prices back to pre-fall levels. It started with five procurement centres and now has one hundred eighteen in Karnataka and Kerala, plus fourteen sales depots across India.
+
+India is the world's largest producer: about two hundred sixty-four thousand hectares, and three hundred thirteen thousand tonnes a year. Karnataka and Kerala give about seventy-two percent of the output, over eighty-five percent is small and marginal holdings, and over six million people are engaged in the crop.
+------------------------------------------------------------
+
+[6/15]  FILE NAME: en-cocoa.mp3   (496 characters)
+------------------------------------------------------------
+Campco sources cocoa beans from farmers in Karnataka and Kerala.
+
+It promoted cocoa as a supplementary crop in the late nineteen seventies. When buyers withdrew after an international price crash, Campco stepped in, adopted scientific processing, and produced dry beans comparable in quality to Ghana and Brazil, helping establish Indian cocoa. To create a steady market, it then built the chocolate factory.
+
+Cocoa goes into ice cream, biscuits, drinking chocolate, fillings, soaps and skincare.
+------------------------------------------------------------
+
+[7/15]  FILE NAME: en-rubber.mp3   (328 characters)
+------------------------------------------------------------
+Campco has traded in natural rubber for more than ten years, supporting arecanut growers who took up rubber to boost their income. It buys from parts of Karnataka and Kerala, with collection centres opening in phases.
+
+Natural rubber serves the automobile, electronics, electrical, health care and power transmission industries.
+------------------------------------------------------------
+
+[8/15]  FILE NAME: en-sell.mp3   (647 characters)
+------------------------------------------------------------
+Campco buys arecanut, cocoa, pepper, rubber and coconut or copra directly from growers. Arecanut is bought through one hundred eighteen procurement centres across Karnataka and Kerala. Cocoa wet beans are also bought from farmers.
+
+I don't have the step-by-step enrolment or tendering procedure, or current rates, so please contact your nearest branch or the Head Office, on zero eight two four, two eight eight eight two zero zero, or by email at info at campco dot org. Please note: to be an active member for the benefit schemes, you need to have tendered arecanut continuously over the last three financial years, averaging one quintal a year.
+------------------------------------------------------------
+
+[9/15]  FILE NAME: en-factory.mp3   (595 characters)
+------------------------------------------------------------
+The Campco Chocolate Factory is at Kemminje village, Puttur Taluk, Dakshina Kannada.
+It was established in nineteen eighty-six with foreign collaboration. The initial investment was one hundred sixteen point seven million rupees, and the licensed capacity is eight hundred eighty metric tonnes.
+It has a technical cooperation venture with Nestle India Limited for product diversification.
+Semi-finished products: cocoa mass, cocoa butter and cocoa powder.
+Finished products: the moulded line, the count line, and chocolate drinks.
+It makes products under its own brand, and for other brands too.
+------------------------------------------------------------
+
+[10/15]  FILE NAME: en-visit.mp3   (160 characters)
+------------------------------------------------------------
+You can arrange a visit to the Campco chocolate factory at Puttur through the factory-visit page below. Or tap the Request a visit button and give your details.
+------------------------------------------------------------
+
+[11/15]  FILE NAME: en-benefit.mp3   (817 characters)
+------------------------------------------------------------
+Member Benefit Scheme. Financial assistance for:
+Medical treatment of a grower member or dependent.
+Accidental death of an active member or dependent, and of a field worker.
+Higher studies, that is post-graduation, P H D or research in agriculture, horticulture or agricultural engineering, for children of active members.
+New from the first of April, twenty twenty-three: the Permanent Disability and Education Fund schemes.
+From the first of June, twenty twenty-four, Major Hospitalization: for a single admission with expenses of five lakh rupees or more, assistance is available. See the page below for the limit and how it is calculated.
+
+Active member, from the first of January, twenty twenty-five: someone who has tendered arecanut continuously in the last three financial years, averaging one quintal a year.
+------------------------------------------------------------
+
+[12/15]  FILE NAME: en-manure.mp3   (653 characters)
+------------------------------------------------------------
+Manures and fertilizers sold by Campco.
+Aayush: a complete organic manure with twelve ingredients, including neem, pongamia and castor cake, composted with bio-stimulants and bio-fertilizers. It improves soil fertility and root growth.
+Poushtika: a soil-application micronutrient mixture of zinc, boron, iron and manganese.
+Dolomite, granulated: calcium and magnesium, which corrects soil acidity.
+Copper Sulphate, one kilogram: the key ingredient of Bordeaux mixture, and a contact fungicide.
+Hydrated Lime and Shell Lime, one kilogram.
+Maxwett, five hundred millilitres and one thousand millilitres: a wetting and spreading agent for Bordeaux mixture.
+------------------------------------------------------------
+
+[13/15]  FILE NAME: en-farmersdesk.mp3   (548 characters)
+------------------------------------------------------------
+Farmer's Desk.
+Soil Testing: a modern machine was installed at the Campco Puttur branch on the eleventh of April, twenty twenty-five. It tests P H, N P K, organic carbon and micronutrients, and will be extended to other regional offices.
+Campco on Wheels: launched in twenty twenty-one to reach farmers at their doorstep.
+Campco Circle: a landmark inaugurated at Siddapura in Udupi district, symbolising farmer empowerment.
+Useful links: the weather report, the Cocoa Handbook, the Cocoa Board, and the Arecanut Research and Development Foundation.
+------------------------------------------------------------
+
+[14/15]  FILE NAME: en-complaint.mp3   (378 characters)
+------------------------------------------------------------
+The Cooperative Ombudsman, under the M S C S Act, two thousand two, enquires into member complaints about deposits, equitable benefits, functioning and individual rights. File complaints in Form six.
+
+It is also the appellate authority against orders of the Cooperative Information Officer. Appeals go in Form seven.
+
+For general feedback and suggestions, use the Feedback page.
+------------------------------------------------------------
+
+[15/15]  FILE NAME: en-help.mp3   (538 characters)
+------------------------------------------------------------
+I'm the Campco website assistant, an automated bot that answers from Campco's published information. You can ask me about:
+Products: arecanut, cocoa, pepper, rubber and coconut.
+Member benefits, notifications and complaints.
+Directors, management, and past presidents and managing directors. Try asking, who was M D in nineteen ninety-five?
+The Puttur chocolate factory, certifications and green energy.
+The online chocolate shop, industrial products and manures.
+
+For anything I can't answer, I'll point you to the right page or contact.
+------------------------------------------------------------
+
+TOTAL CHARACTERS: 7579

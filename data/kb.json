@@ -6,40 +6,7 @@
   "cart": "https://campcocart.com",
   "phone": "0824 2888200",
   "email": "info@campco.org",
-  "chips": [
-   [
-    "Products",
-    "#products"
-   ],
-   [
-    "Buy chocolates",
-    "#shop"
-   ],
-   [
-    "Member benefits",
-    "#benefit"
-   ],
-   [
-    "Directors",
-    "#board"
-   ],
-   [
-    "Factory visit",
-    "#visit"
-   ],
-   [
-    "Fertilizers",
-    "#manure"
-   ],
-   [
-    "Contact",
-    "#contact"
-   ],
-   [
-    "Latest news",
-    "#news"
-   ]
-  ]
+  "chips": [["Products", "#products"], ["Sell my produce", "#sell"], ["Member benefits", "#benefit"], ["Contact", "#contact"], ["About CAMPCO", "#about"], ["Arecanut", "#areca"], ["Cocoa", "#cocoa"], ["Rubber", "#rubber"], ["Manures & fertilizers", "#manure"], ["Chocolate factory", "#factory"], ["Factory visit", "#visit"], ["Farmer's Desk", "#farmersdesk"], ["Branches & depots", "#branchloc"], ["Complaints", "#complaint"], ["What can you do?", "#help"]]
  },
  "entries": [
   {
@@ -63,7 +30,16 @@
     "cooperative",
     "co-operative",
     "society",
-    "timeline"
+    "timeline",
+    "company",
+    "the company",
+    "about company",
+    "about the company",
+    "know about company",
+    "company details",
+    "company information",
+    "company profile",
+    "company overview"
    ],
    "a": "**CAMPCO** (The Central Arecanut and Cocoa Marketing and Processing Co-operative Ltd.) is a farmer-led, multi-state co-operative founded in 1973 in Mangalore.\n\nArecanut prices fell by roughly half in 1970-71. On an Expert Committee's advice, and with support from the Karnataka and Kerala governments, CAMPCO was registered on 11 July 1973.\n\nIt now procures arecanut, cocoa, pepper, rubber and coconut/copra from growers, runs a chocolate factory at Puttur and sells value-added products under the Campco brand.",
    "l": [
