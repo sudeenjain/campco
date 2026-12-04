@@ -245,3 +245,7 @@ async def stream_tts_by_ticket(ticket_id: str):
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if (ROOT_DIR / "index.html").is_file():
     app.mount("/", StaticFiles(directory=str(ROOT_DIR), html=True), name="static")
+else:
+    @app.api_route("/", methods=["GET", "HEAD"])
+    async def root_status():
+        return {"status": "ok", "service": "campco-tts"}

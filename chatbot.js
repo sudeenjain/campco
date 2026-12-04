@@ -1157,7 +1157,12 @@
       var ld = document.getElementById('cc-loading'); if (ld) ld.parentNode.removeChild(ld);
       if (panel.classList.contains('open') && !msgs.children.length && !restore()) welcome();
       setInterval(refreshLive, 10 * 60 * 1000); flushQueue();
-      setTimeout(function () { preloadWelcome(lang); }, 1200);
+      setTimeout(function () {
+        preloadWelcome(lang);
+        if (navigator.onLine !== false && /^https?:\/\//i.test(TTS_URL) && typeof fetch === 'function') {
+          try { fetch(TTS_URL.replace(/\/tts(\?.*)?$/, '/health'), { mode: 'cors', credentials: 'omit' }).catch(function () {}); } catch (e) {}
+        }
+      }, 1200);
       api.engine = engine;
       api.reply = function (q, l) { return engine.reply(q, ctx, { lang: l || lang }); };
       return engine;
